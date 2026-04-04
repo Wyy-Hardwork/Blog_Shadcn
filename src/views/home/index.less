@@ -1,0 +1,144 @@
+html,
+body {
+  overflow: -moz-scrollbars-none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+  scroll-behavior: smooth; /* 启用平滑滚动 */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+@keyframes progress-finish {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100vw;
+  }
+}
+/* 顶部进度条 */
+.progress-bar {
+  height: 1vh;
+  position: fixed;
+  background-color: aqua;
+  animation: progress-finish;
+  animation-timeline: scroll();
+}
+
+// 图标logo动画
+@keyframes book-ani-a-animation {
+  0% {
+    transform: translateX(6rem) scale(0);
+  }
+  33% {
+    transform: translateX(6rem) scale(1.2);
+  }
+  66% {
+    transform: translateX(6rem) scale(1);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.book-ani-a {
+  animation: book-ani-a-animation 1.2s;
+}
+
+// 字体整体的盒子动画
+@keyframes font-box-a-animation {
+  0% {
+    transform: translateX(6rem);
+  }
+  68% {
+    transform: translateX(6rem);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.font-box-a {
+  animation: font-box-a-animation 1.2s;
+}
+
+// 单个logo字符动画
+@keyframes font-ani-a-animation {
+  0% {
+    transform: translateY(6rem);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.font-ani-a {
+  animation: font-ani-a-animation 0.8s ease;
+}
+.font-ani-b {
+  animation: font-ani-a-animation 0.94s ease;
+}
+.font-ani-c {
+  animation: font-ani-a-animation 1.01s ease;
+}
+.font-ani-d {
+  animation: font-ani-a-animation 1.08s ease;
+}
+.font-ani-e {
+  animation: font-ani-a-animation 1.15s ease;
+}
+
+// logo图标和文字整体盒子动画
+@keyframes logo-animation {
+  30% {
+    background-color: rgb(134, 134, 134);
+  }
+  50% {
+  }
+  100% {
+    background-color: rgb(65, 65, 65);
+    display: none;
+  }
+}
+
+.logo-in {
+  animation: logo-animation 0.9s linear forwards;
+  animation-delay: 2s;
+}
+
+// logo+logo文字以外的盒子操作
+@keyframes logo-out-animation {
+  0% {
+  }
+  50% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.logo-out {
+  animation: logo-out-animation 1.3s ease forwards;
+  animation-delay: 1.6s;
+  transform: translateY(100vh);
+}
+
+// 背景图片相关操作
+@keyframes bg-animation {
+  0% {
+    padding: 1rem;
+  }
+  70% {
+    padding: 1rem;
+  }
+
+  100% {
+    padding: 0;
+  }
+}
+.bg-a {
+  animation: bg-animation 1.3s ease forwards;
+  animation-delay: 1.6s;
+}
