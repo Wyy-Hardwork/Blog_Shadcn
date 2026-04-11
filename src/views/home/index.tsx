@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
 import "./index.less"
 import { BlurFade } from "@/components/ui/blur-fade"
+import { Dock, DockIcon } from "@/components/ui/dock"
+import SearchBar from "@/components/search-bar"
 
 const Home = ({}) => {
   const [allowScroll, setAllowScroll] = useState(false)
@@ -35,19 +37,35 @@ const Home = ({}) => {
         <div className="logo-out h-screen w-screen">
           <img
             src="/bg.png"
-            className="bg-a absolute h-full w-full object-cover"
+            className="bg-a absolute z-0 h-full w-full object-cover"
           />
 
           <div className="p-4">
-            <BlurFade delay={0.25} inView>
-              <h2 className="text-3xl font-bold tracking-tighter text-white sm:text-5xl xl:text-6xl/none">
-                Hello World 👋
-              </h2>
-            </BlurFade>
-            <BlurFade delay={0.25 * 2} inView>
-              <span className="text-xl tracking-tighter text-pretty text-white sm:text-3xl xl:text-4xl/none">
-                Nice to meet you
-              </span>
+            <BlurFade delay={1.6} inView>
+              <div className="flex items-center justify-between">
+                <div className="hidden font-mono text-xl font-bold tracking-tighter text-pretty text-white sm:text-3xl xl:block xl:text-4xl/none">
+                  Xiaoshi's bookshelf
+                </div>
+
+                <div>
+                  <SearchBar />
+                </div>
+
+                <div className="ml-3">
+                  <Dock className="mt-0">
+                    <DockIcon>
+                      <a href="https://space.bilibili.com/24122825">
+                        <img src="/bilibili.svg" />
+                      </a>
+                    </DockIcon>
+                    <DockIcon>
+                      <a href="https://steamcommunity.com/profiles/76561198321907169/">
+                        <img src="/steam.svg" />
+                      </a>
+                    </DockIcon>
+                  </Dock>
+                </div>
+              </div>
             </BlurFade>
           </div>
         </div>
