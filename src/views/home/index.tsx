@@ -4,6 +4,7 @@ import { BlurFade } from "@/components/ui/blur-fade"
 import { Dock, DockIcon } from "@/components/ui/dock"
 import SearchBar from "@/components/search-bar"
 import BookCard, { type BookProps } from "@/components/book-card"
+import BookSwiper from "@/components/book-swiper"
 
 const Home = ({}) => {
   const [allowScroll, setAllowScroll] = useState(false)
@@ -60,6 +61,7 @@ const Home = ({}) => {
   const refA = useRef<HTMLDivElement>(null)
 
   const refB = useRef<HTMLDivElement>(null)
+
   useLayoutEffect(() => {
     const observer = new ResizeObserver((entries) => {
       setTimeout(() => {
@@ -97,7 +99,7 @@ const Home = ({}) => {
             className="bg-a sticky top-0 h-screen w-full object-cover"
           />
 
-          <div className="grid translate-y-[-100vh] grid-cols-1 gap-4 p-4">
+          <div className="grid translate-y-[-100vh] grid-cols-1 gap-4 py-4">
             <BlurFade delay={0.8} inView>
               <div
                 ref={refA}
@@ -128,10 +130,14 @@ const Home = ({}) => {
               </div>
             </BlurFade>
 
+            <BlurFade delay={1} inView>
+              <BookSwiper list={list} />
+            </BlurFade>
+
             <BlurFade delay={1.2} inView>
               <div
                 ref={refA}
-                className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 md:gap-4 xl:grid-cols-8 xl:gap-5"
+                className="grid grid-cols-2 gap-2 px-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 md:gap-4 xl:grid-cols-10 xl:gap-5 xl:px-44"
               >
                 {BookList}
               </div>
