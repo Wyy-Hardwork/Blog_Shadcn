@@ -124,6 +124,10 @@ body::-webkit-scrollbar {
   animation-delay: 1.6s;
   transform: translateY(100vh);
 }
+.logo-out-fast {
+  animation: logo-out-animation 1.3s ease forwards;
+  transform: translateY(100vh);
+}
 
 // 背景图片相关操作
 @keyframes bg-animation {
@@ -131,14 +135,20 @@ body::-webkit-scrollbar {
     padding: 8rem;
   }
   90% {
-    filter: blur(2px);
+    filter: blur(20px);
   }
   100% {
     padding: 0;
-    filter: blur(6px);
+    filter: blur(40px);
   }
 }
 .bg-a {
   animation: bg-animation 1.3s ease forwards;
   animation-delay: 1.6s;
+  transform: scale(1.15);
+}
+
+.bg-a-fast {
+  animation: bg-animation 1.3s ease forwards;
+  transform: scale(1.15);
 }

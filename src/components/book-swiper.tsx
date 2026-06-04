@@ -1,66 +1,69 @@
-import BookCard from "./book-card"
+import BookCard from "./book-card-swiper"
 import { Swiper, SwiperSlide } from "swiper/react"
 import { Autoplay } from "swiper/modules"
-import "@/styles/swiper.css"
+import "swiper/swiper-bundle.css"
 import { type BookProps } from "./book-card"
-import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 
 // 这里的 props 类型声明
 interface BookSwiperProps {
   list: BookProps[]
+  setActiveIndex: Function
 }
 
-const BookSwiper = ({ list }: BookSwiperProps) => {
-  // 在加载时初始化设备宽度为当前窗口宽度
-  const [deviceWidth, setDeviceWidth] = useState(window.innerWidth)
-
-  // 更新设备宽度
-  useEffect(() => {
-    const handleResize = () => {
-      setDeviceWidth(window.innerWidth)
-    }
-
-    // 监听窗口大小变化
-    window.addEventListener("resize", handleResize)
-
-    // 清除监听
-    return () => window.removeEventListener("resize", handleResize)
-  }, [])
-
-  let spaceBetween = 10
-  let slidesPerView = 6
-
-  // 根据设备宽度设置不同的值
-  if (deviceWidth <= 384) {
-    spaceBetween = 2
-    slidesPerView = 2 // 移动设备
-  } else if (deviceWidth <= 448) {
-    spaceBetween = 4
-    slidesPerView = 4 // 平板设备
-  } else {
-    spaceBetween = 10
-    slidesPerView = 6 // 桌面设备
-  }
+const BookSwiper = ({ list, setActiveIndex }: BookSwiperProps) => {
+  const navigate = useNavigate()
 
   return (
     <>
       <Swiper
         modules={[Autoplay]}
-        spaceBetween={spaceBetween}
-        slidesPerView={slidesPerView}
-        onSlideChange={() => console.log("slide change")}
+        slidesPerView="auto"
+        onSlideChange={(item) => {
+          console.log(item)
+          setActiveIndex(item.activeIndex)
+        }}
         onSwiper={(swiper) => console.log(swiper)}
-        className="duration-300"
         autoplay={true}
+        centeredSlides={false}
+        centeredSlidesBounds={true}
+        grabCursor={true}
+        resistance={false}
+        slideToClickedSlide={true}
+        speed={1000}
+        breakpoints={{
+          375: {
+            slidesPerView: 2,
+            spaceBetween: 5,
+          },
+          640: {
+            slidesPerView: 3,
+            spaceBetween: 5,
+          },
+          768: {
+            slidesPerView: 4,
+            spaceBetween: 6,
+          },
+          1024: {
+            slidesPerView: 7,
+            spaceBetween: 30,
+          },
+        }}
       >
         {list.map((item) => (
           <SwiperSlide key={item.title}>
             {({ isActive }) => (
-              <div>
+              <div
+                onClick={() => {
+                  navigate(`/pages/${item?.url}`)
+                }}
+              >
                 {isActive ? (
-                  <BookCard {...item} />
+                  <div className="rounded-sm duration-300 xl:border-5 xl:border-white">
+                    <BookCard {...item} />
+                  </div>
                 ) : (
-                  <div className="scale-50">
+                  <div>
                     <BookCard {...item} />
                   </div>
                 )}

@@ -3,15 +3,18 @@ import "./index.less"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { Dock, DockIcon } from "@/components/ui/dock"
 import SearchBar from "@/components/search-bar"
-import BookCard, { type BookProps } from "@/components/book-card"
+import BookCard from "@/components/book-card"
 import BookSwiper from "@/components/book-swiper"
+import { getWeekClickRank, getWeekVoteRank } from "@/utils/spider"
+import { useQuery } from "@tanstack/react-query"
+import { useNavigate } from "react-router-dom"
+import { WordRotate } from "@/components/ui/word-rotate"
 
 const Home = ({}) => {
+  // 路由
+  const navigate = useNavigate()
+
   const [allowScroll, setAllowScroll] = useState(false)
-
-  const [list, setList] = useState<BookProps[]>([])
-
-  const BookList = list.map((item) => <BookCard key={item.title} {...item} />)
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -23,40 +26,6 @@ const Home = ({}) => {
     }
   })
 
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>
-    new Promise<BookProps[]>((res) => {
-      timer = setTimeout(() => {
-        res([
-          { title: "的的能对是好好能", author: "的对能不", img: "/5.jpg" },
-          { title: "你好对对好我你你", author: "好能对好", img: "/5.jpg" },
-          { title: "对对我是好你的能", author: "不的对能", img: "/5.jpg" },
-          { title: "你好能能好是是我", author: "好对对不", img: "/5.jpg" },
-          { title: "你的好对对我能不", author: "能好不的", img: "/5.jpg" },
-          { title: "是我好好不对能的", author: "对不你好", img: "/5.jpg" },
-          { title: "能能是对好你我的", author: "好的能不", img: "/5.jpg" },
-          { title: "不对好能我你是的", author: "你好对对", img: "/5.jpg" },
-          { title: "好好不你能是对我", author: "的能不好", img: "/5.jpg" },
-          { title: "是对能我好不你的", author: "能好对不", img: "/5.jpg" },
-          { title: "我的你能好是不对", author: "好不能的", img: "/5.jpg" },
-          { title: "能不你好的是对我", author: "对能不好", img: "/5.jpg" },
-          { title: "好我对是能不你的", author: "你好不能", img: "/5.jpg" },
-          { title: "是对你的我不好的", author: "能的对好", img: "/5.jpg" },
-          { title: "你好的不能是对我", author: "不你好能", img: "/5.jpg" },
-          { title: "我好的不能你是对", author: "对好的能", img: "/5.jpg" },
-          { title: "能好不的是我对你", author: "好不能对", img: "/5.jpg" },
-          { title: "对你是我不好的能", author: "能不你好", img: "/5.jpg" },
-          { title: "好我你不的能是对", author: "的能对好", img: "/5.jpg" },
-          { title: "是不能对你的我好", author: "你对好不", img: "/5.jpg" },
-        ])
-      }, 1000)
-    }).then((res) => {
-      setList(res)
-      console.log(res)
-    })
-    return () => clearTimeout(timer)
-  }, [])
-
   // 获取书籍容器高度,以实现sticky背景覆盖整个推荐书籍部分,90来自顶部栏,固定90px
   const refA = useRef<HTMLDivElement>(null)
 
@@ -66,7 +35,10 @@ const Home = ({}) => {
     const observer = new ResizeObserver((entries) => {
       setTimeout(() => {
         const height = entries[0].contentRect.height
-        refB.current!.style.height = height + 90 + "px"
+        try {
+          refB.current!.style.height = height + 90 + 751 + "px"
+        } finally {
+        }
         console.log(refA.current?.offsetHeight)
       }, 1300)
     })
@@ -75,37 +47,86 @@ const Home = ({}) => {
 
     return () => observer.disconnect()
   }, [])
+
+  // 获取周推荐书籍信息,用于上方
+  const { data: swiperBook = [] } = useQuery({
+    queryKey: ["week-vote-rank"],
+    queryFn: getWeekVoteRank,
+  })
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  // 获取周点击书籍信息,用于下方
+  const { data: books = [] } = useQuery({
+    queryKey: ["week-rank"],
+    queryFn: getWeekClickRank,
+  })
+  // 周点击书籍展示
+  const BookList = books.map((item) => (
+    <div
+      key={item.url}
+      className="rounded-xl bg-white/10 p-4 backdrop-blur-md duration-200 hover:scale-101"
+      onClick={() => {
+        navigate(`/pages/${item?.url}`)
+      }}
+    >
+      <BookCard key={item.title} {...item} />
+    </div>
+  ))
+
+  // 展示一次logo
+  const [showSplash, setShowSplash] = useState(
+    sessionStorage.getItem("splash") !== "done"
+  )
+
+  useEffect(() => {
+    if (!showSplash) return
+
+    const timer = setTimeout(() => {
+      setShowSplash(false)
+      sessionStorage.setItem("splash", "done")
+    }, 3000)
+
+    return () => clearTimeout(timer)
+  }, [showSplash])
+
   return (
     <>
       <div className="progress-bar z-1"></div>
       <div
         className={`relative max-w-screen ${allowScroll ? "h-none" : "h-screen overflow-hidden"} `}
       >
-        <div className="logo-in absolute flex h-screen w-screen items-center justify-center bg-amber-50">
-          <img src="/book.svg" className="book-ani-a size-18" />
-          <div className="h-2.25rem font-box-a flex justify-center overflow-hidden">
-            <div className="font-ani-a text-4xl font-bold">轻</div>
-            <div className="font-ani-b text-4xl font-bold">小</div>
-            <div className="font-ani-c text-4xl font-bold">说</div>
-            <div className="font-ani-d text-4xl font-bold">书</div>
-            <div className="font-ani-e text-4xl font-bold">架</div>
+        {showSplash && (
+          <div className="logo-in absolute flex h-screen w-screen items-center justify-center bg-amber-50">
+            <img src="/book.svg" className="book-ani-a size-18" />
+            <div className="h-2.25rem font-box-a flex justify-center overflow-hidden">
+              <div className="font-ani-a text-4xl font-bold">X</div>
+              <div className="font-ani-b text-4xl font-bold">s</div>
+              <div className="font-ani-c text-4xl font-bold">的</div>
+              <div className="font-ani-d text-4xl font-bold">书</div>
+              <div className="font-ani-e text-4xl font-bold">架</div>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* 此处需要计算高度,高度通过计算书籍和顶部和实现 */}
-        <div className="logo-out w-screen" ref={refB}>
-          <img
-            src="/bg.png"
-            className="bg-a sticky top-0 h-screen w-full object-cover"
-          />
+        <div
+          className={`${showSplash ? "logo-out" : "logo-out-fast"} w-screen text-white`}
+          ref={refB}
+        >
+          <div className="sticky top-0 h-screen overflow-hidden">
+            <img
+              src="/bg.png"
+              className={`${showSplash ? "bg-a" : "bg-a-fast"} h-full w-full object-cover`}
+            />
+          </div>
 
           <div className="grid translate-y-[-100vh] grid-cols-1 gap-4 py-4">
             <BlurFade delay={0.8} inView>
               <div
                 ref={refA}
-                className="relative flex items-center justify-between"
+                className="relative flex items-center justify-between xl:px-4"
               >
-                <div className="hidden font-mono text-xl font-bold tracking-tighter text-pretty text-white sm:text-3xl xl:block xl:text-4xl/none">
+                <div className="hidden font-mono text-xl font-bold tracking-tighter text-pretty sm:text-3xl xl:block xl:text-4xl/none">
                   Xiaoshi's bookshelf
                 </div>
 
@@ -131,13 +152,71 @@ const Home = ({}) => {
             </BlurFade>
 
             <BlurFade delay={1} inView>
-              <BookSwiper list={list} />
+              <div className="xl-h-152.5 flex">
+                <div
+                  className="hidden pl-2 xl:block xl:pl-44"
+                  onClick={() => {
+                    navigate(`/pages/${swiperBook[activeIndex]?.url}`)
+                  }}
+                >
+                  <div className="h-152.5 w-100 overflow-hidden rounded-md">
+                    <img
+                      src={swiperBook[activeIndex]?.img ?? "/6.jpg"}
+                      alt=""
+                      className="h-152.5 w-100"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex min-w-0 flex-col justify-between px-4">
+                  <div className="mb-4 hidden xl:block">
+                    <div className="pb-5 text-3xl font-bold">
+                      {swiperBook[activeIndex]?.title}
+                    </div>
+
+                    <div className="pb-3 text-xl">
+                      <span className="text-gray-100">作者</span>{" "}
+                      {swiperBook[activeIndex]?.author}
+                    </div>
+
+                    <div className="line-clamp-4 min-h-28 text-xl">
+                      {swiperBook[activeIndex]?.desc}
+                    </div>
+
+                    <div className="flex justify-between pt-8 pb-2">
+                      <div>
+                        <span className="rounded-md border-2 border-white p-1">
+                          最新章节
+                        </span>{" "}
+                        {swiperBook[activeIndex]?.latestChapter}
+                      </div>
+                      <div> {swiperBook[activeIndex]?.updateTime}</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <BookSwiper
+                      list={swiperBook}
+                      setActiveIndex={setActiveIndex}
+                    />
+                  </div>
+                </div>
+              </div>
             </BlurFade>
 
             <BlurFade delay={1.2} inView>
+              <div className="xl-xl flex items-center justify-between px-2 py-4 text-xl font-bold xl:px-44">
+                <div>月度推荐</div>
+                <div>
+                  <WordRotate
+                    duration={2000}
+                    words={["有问题或者bug", "b站私信我"]}
+                  />
+                </div>
+              </div>
               <div
                 ref={refA}
-                className="grid grid-cols-2 gap-2 px-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 md:gap-4 xl:grid-cols-10 xl:gap-5 xl:px-44"
+                className="grid grid-cols-1 gap-2 px-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-2 xl:gap-5 xl:px-44"
               >
                 {BookList}
               </div>
@@ -145,7 +224,13 @@ const Home = ({}) => {
           </div>
         </div>
 
-        <div className="h-screen bg-gray-800">我十二號</div>
+        <div className="h-screen bg-gray-800">
+          <img
+            className="max-w-80vw"
+            src="https://count.moeyy.cn/get/@:9999"
+            alt="你的网络不太好喵～"
+          />
+        </div>
       </div>
     </>
   )

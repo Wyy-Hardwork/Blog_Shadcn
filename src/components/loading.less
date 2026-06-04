@@ -1,0 +1,16 @@
+@keyframes wavy {
+  0% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-20px);
+  }
+  40%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.animate-wavy {
+  animation: wavy 1s ease-in-out infinite;
+}
