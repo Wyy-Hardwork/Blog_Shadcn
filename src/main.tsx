@@ -13,7 +13,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 const queryClient = new QueryClient()
 
 // Listen for the scroll event and log the event data
-lenis.on("scroll", (e) => {
+lenis.on("scroll", () => {
   // console.log(e)
 })
 

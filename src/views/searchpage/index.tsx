@@ -124,12 +124,9 @@ const SearchPage = () => {
                 ))}
               </div>
 
-              <button
-                className="mt-4 w-fit rounded-lg bg-white/10 px-4 py-1 text-white backdrop-blur-md"
-                onClick={() => navigate(book.url)}
-              >
-                查看详情
-              </button>
+              <div className="mt-4 flex flex-wrap gap-2 text-sm">
+                {book.desc}
+              </div>
             </div>
           </div>
         ))}

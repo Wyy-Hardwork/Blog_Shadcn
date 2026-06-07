@@ -92,6 +92,7 @@ const Home = ({}) => {
   return (
     <>
       <div className="progress-bar z-1"></div>
+
       <div
         className={`relative max-w-screen ${allowScroll ? "h-none" : "h-screen overflow-hidden"} `}
       >

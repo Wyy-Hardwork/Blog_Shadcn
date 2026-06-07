@@ -414,6 +414,7 @@ export interface SearchBook {
   wordCount: string // 字数，例如 "12.2 万"
   keywords: string[] // 标签数组，例如 ["奇幻", "冒险", "战斗"]
   library?: string // 文库来源
+  desc: string
 }
 
 export const parseSearch = (html: string): SearchBook[] => {
@@ -438,6 +439,8 @@ export const parseSearch = (html: string): SearchBook[] => {
     )
     const keywordsEl = el.querySelector(".se-result-infos .key-word")
 
+    const descEl = el.querySelector(".se-result-infos p")
+
     // 提取 id
     let id = ""
     if (linkEl) {
@@ -455,6 +458,7 @@ export const parseSearch = (html: string): SearchBook[] => {
       status: statusEl?.textContent?.trim() || "",
       wordCount: wordCountEl?.textContent?.trim() || "",
       keywords: keywordsEl?.textContent?.trim().split(/\s+/) || [],
+      desc: descEl?.textContent?.trim() || "",
     }
   })
 }

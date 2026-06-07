@@ -1,5 +1,4 @@
 import Loading from "@/components/loading"
-import SearchBar from "@/components/search-bar"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { DEFAULT_READ_DETAIL } from "@/utils/parseBooks"
 import { getRead } from "@/utils/spider"
